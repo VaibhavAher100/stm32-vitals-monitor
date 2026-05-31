@@ -568,7 +568,7 @@ footer { padding:40px 48px; display:flex; justify-content:space-between; align-i
     <h1>STM32<br><span class="accent">Vitals</span><br>Monitor</h1>
 
     <p class="hero-desc">
-      Bare-metal firmware on STM32L476RG, Cortex-M4F. No HAL, no CubeMX. Every peripheral driver is hand-written in register-level C through CMSIS structs. FreeRTOS V10.5.1, two tasks, one depth-1 queue, IWDG watchdog. 81 commits across four phases. Verified on hardware: BPM&nbsp;64-97 (resting adult), 25.6&nbsp;°C on TMP117, zero IWDG resets over a 5-minute continuous run.
+      Bare-metal firmware on STM32L476RG, Cortex-M4F. No HAL, no CubeMX. Every peripheral driver is hand-written in register-level C through CMSIS structs. FreeRTOS V10.5.1, two tasks, one depth-1 queue, IWDG watchdog. Developed across four phases. Verified on hardware: BPM&nbsp;64-97 (resting adult), 25.6&nbsp;°C on TMP117, zero IWDG resets over a 5-minute continuous run.
     </p>
 
     <div class="verify-strip">
@@ -626,7 +626,7 @@ footer { padding:40px 48px; display:flex; justify-content:space-between; align-i
         <span class="term-bar-meta">4-sample MA · O(1)</span>
       </div>
       <div class="term-body">
-        <div class="sr"><span class="thd">Temp(C)  | IR raw  | IR filt | BPM</span></div>
+        <div class="sr"><span class="thd">Temp(C)  | RED raw | RED filt| BPM</span></div>
         <div class="sr"><span class="thd">---------+---------+---------+----</span></div>
         <div class="sr"><span class="st">25.3</span><span class="sep"> | </span><span class="sr_">778    </span><span class="sep"> | </span><span class="sf">778  </span><span class="sep"> | </span><span class="sb">---</span><span class="sc">&nbsp;// ambient</span></div>
         <div class="sr"><span class="st">25.3</span><span class="sep"> | </span><span class="sr_">780    </span><span class="sep"> | </span><span class="sf">779  </span><span class="sep"> | </span><span class="sb">---</span></div>
@@ -818,7 +818,7 @@ footer { padding:40px 48px; display:flex; justify-content:space-between; align-i
       <div class="arch-tag">Processing</div>
       <div class="arch-detail">
         Moving average: 4-sample circular buffer, O(1) update, O(1) query, partial-window division until buffer fills.<br>
-        BPM: dynamic threshold (midpoint of rolling min/max, 16-sample history), rising-edge, 600&nbsp;ms refractory. Unsigned subtraction handles tick counter wraparound by design.
+        BPM: dynamic threshold (midpoint of rolling min/max, 25-sample history), rising-edge, 600&nbsp;ms refractory. Unsigned subtraction handles tick counter wraparound by design.
       </div>
       <div class="arch-files">filter.c · bpm.c</div>
     </div>
@@ -834,14 +834,14 @@ footer { padding:40px 48px; display:flex; justify-content:space-between; align-i
   </div>
 
   <p class="arch-note">
-    <strong>Authored:</strong> uart.c · i2c.c · tmp117.c · max30102.c · iwdg.c · filter.c · bpm.c · main.c · tasks_vitals.c (nine files, 692 lines total). <code>syscalls.c</code> / <code>sysmem.c</code> are IDE-generated newlib stubs for arm-none-eabi, retained unchanged. Application code allocates zero bytes at runtime. FreeRTOS <code>heap_4</code> is the only allocator, used by the kernel for task stacks and the queue at startup. After <code>vTaskStartScheduler()</code>, the heap is frozen.
+    <strong>Authored:</strong> uart.c · i2c.c · tmp117.c · max30102.c · iwdg.c · filter.c · bpm.c · main.c · tasks_vitals.c (nine files, 811 lines total). <code>syscalls.c</code> / <code>sysmem.c</code> are IDE-generated newlib stubs for arm-none-eabi, retained unchanged. Application code allocates zero bytes at runtime. FreeRTOS <code>heap_4</code> is the only allocator, used by the kernel for task stacks and the queue at startup. After <code>vTaskStartScheduler()</code>, the heap is frozen.
   </p>
 
   <div class="gotcha-block">
     <div class="gotcha-label">Two things not in any tutorial</div>
     <div class="gotcha-item">
       <span class="gi-num">1</span>
-      <span><code>CPACR</code> must enable CP10 and CP11 before <code>vTaskStartScheduler()</code>. Set it after, and the first floating-point operation inside a task corrupts the saved context. The crash is delayed and looks like data corruption.</span>
+      <span>The FPU must be enabled (<code>CPACR</code> CP10/CP11) before <code>vTaskStartScheduler()</code>. Here the FreeRTOS ARM_CM4F port and CMSIS startup do this, not application code. Enable it too late and the first floating-point operation inside a task corrupts the saved context. The fault is delayed and looks like data corruption.</span>
     </div>
     <div class="gotcha-item">
       <span class="gi-num">2</span>
@@ -962,7 +962,7 @@ footer { padding:40px 48px; display:flex; justify-content:space-between; align-i
       <h2>Four phases</h2>
     </div>
     <p class="section-note">
-      81 commits across four phases, March to May 2026. Each phase ends with a hardware verification run, not a checkbox. The commit history preserves the full prototype-to-RTOS evolution.
+      Four development phases, March to May 2026. Each phase ends with a hardware verification run, not a checkbox. The commit history preserves the full prototype-to-RTOS evolution.
     </p>
   </div>
 
@@ -989,7 +989,7 @@ footer { padding:40px 48px; display:flex; justify-content:space-between; align-i
     </div>
     <div class="spec-cell">
       <div class="spec-label">Commits</div>
-      <div class="spec-val">74</div>
+      <div class="spec-val">80+</div>
     </div>
   </div>
 
@@ -1069,7 +1069,7 @@ footer { padding:40px 48px; display:flex; justify-content:space-between; align-i
       <span class="tl-check">done</span>
       <div class="tl-body">
         <div class="tl-title">BPM detection from PPG signal</div>
-        <p class="tl-desc">Dynamic threshold: midpoint of rolling min/max (16-sample history). Rising-edge, 600&nbsp;ms refractory. BPM = 60000 / interval_ms. Shows --- until two crossings confirmed. Verified 64-97&nbsp;BPM on hardware (resting adult). MISRA-C pass with Cppcheck: 136 initial findings, 46 fixed, 76 justified.</p>
+        <p class="tl-desc">Dynamic threshold: midpoint of rolling min/max (25-sample history). Rising-edge, 600&nbsp;ms refractory. BPM = 60000 / interval_ms. Shows --- until two crossings confirmed. Verified 64-97&nbsp;BPM on hardware (resting adult). Cppcheck/MISRA-C analysis: 136 findings, 46 fixed, 76 reviewed and justified.</p>
       </div>
     </div>
 

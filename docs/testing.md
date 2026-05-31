@@ -122,8 +122,12 @@ Temperature rose on contact. Format correct.
 - No value exceeds 0x3FFFF (262143) - 18-bit mask applied.
 
 **Actual result:** `MAX30102 OK` confirmed. Ambient ~700. Finger contact
-produced readings in the 80000–92000 range. Values returned to baseline on
+produced readings in the 80000-92000 range. Values returned to baseline on
 removal. All values within 18-bit range.
+
+**Note:** these readings are from the original 3.2 mA LED run. The current
+firmware drives the LED at 12.6 mA. The re-run figures (ambient ~1740, finger
+contact 164,000-197,000) are documented in TC-12.
 
 **Status: PASS**
 
@@ -171,7 +175,7 @@ four fields with consistent delimiters. No missing or extra columns observed.
 4. Remove finger and observe contact estimate return toward ambient.
 
 **Expected result:**
-- With no finger: raw PPG is low (~700) and BPM remains `---`.
+- With no finger: raw PPG is low (~1740 at the current 12.6 mA LED) and BPM remains `---`.
 - On finger contact: raw PPG increases substantially and the contact estimate follows the DC level.
 - BPM detection uses the internally filtered AC PPG signal, not the displayed DC/contact estimate.
 - Filtered value is always ≤ raw peak (average cannot exceed any single sample).
@@ -471,7 +475,7 @@ mingw32-make test_filter && ./test_filter
 - `test_filter_full_window_averages_all_eight` - fills `FILTER_WINDOW` samples and verifies the average
 - `test_filter_rollover_drops_oldest` - 9th sample replaces oldest, not all 9
 - `test_filter_all_identical_values` - identical values across the window -> average equals input
-- `test_filter_count_saturates_at_window_size` - 16 updates, count stays 8
+- `test_filter_count_saturates_at_window_size` - 16 updates, count stays 4 (FILTER_WINDOW)
 - `test_filter_reinit_resets_used_filter` - init after use restores clean state
 
 **Actual result:** 8/8 PASS. Output:
@@ -504,7 +508,7 @@ mingw32-make test_bpm && ./test_bpm
 - `test_bpm_invalid_after_one_crossing` - BPM_INVALID after exactly one crossing
 - `test_bpm_valid_after_two_crossings` - 600ms interval -> 100 BPM
 - `test_bpm_refractory_rejects_fast_crossing` - 200ms crossing rejected, stays invalid
-- `test_bpm_known_interval_500ms_gives_120bpm` - 500ms interval -> 120 BPM
+- `test_bpm_known_interval_700ms_gives_85bpm` - 700ms interval -> 85 BPM
 - `test_bpm_flat_signal_never_crosses` - constant value, threshold == signal, no crossing
 
 **Actual result:** 7/7 PASS. Output:

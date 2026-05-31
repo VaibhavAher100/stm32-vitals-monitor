@@ -13,7 +13,11 @@ INCLUDES="\
   -Ifirmware/Drivers/CMSIS/Device/ST/STM32L4xx/Include \
   -Ifirmware/Drivers/CMSIS/Include \
   -Ifirmware/Middlewares/FreeRTOS/Source/include \
-  -Ifirmware/Middlewares/FreeRTOS/Source/portable/GCC/ARM_CM4F"
+  -Ifirmware/Middlewares/FreeRTOS/Source/portable/GCC/ARM_CM4F \
+  -Ifirmware/Middlewares/SEGGER/Config \
+  -Ifirmware/Middlewares/SEGGER/SYSVIEW \
+  -Ifirmware/Middlewares/SEGGER/RTT \
+  -Ifirmware/Middlewares/SEGGER/Sample"
 
 FLAGS="\
   -mcpu=cortex-m4 \

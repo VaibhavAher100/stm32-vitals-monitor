@@ -53,7 +53,7 @@ characters. Baud rate confirmed correct by readable ASCII output.
 | **Evidence** | `results/i2c_scanner_both_sensors.png` |
 
 **Procedure:**
-1. Flash an I2C scanner build (scans addresses 0x00–0x7F, prints ACK responses over UART).
+1. Flash an I2C scanner build (scans addresses 0x00-0x7F, prints ACK responses over UART).
 2. Connect TMP117 and MAX30102 to PB8/PB9.
 3. Press RESET and observe UART output.
 
@@ -87,7 +87,7 @@ outputs and correct AF4 routing.
 
 **Expected result:**
 - `TMP117  OK` printed at startup (device ID 0x0117 verified).
-- Temperature reads in a plausible ambient range (~20–25 °C).
+- Temperature reads in a plausible ambient range (~20-25 °C).
 - Temperature rises measurably when sensor is warmed.
 - Format is `XX.X` (integer part, decimal point, one digit).
 
@@ -314,7 +314,7 @@ instructions.
 - Consecutive timestamps differ by approximately 500 ticks.
 - Tick counter increments monotonically with no stall or wrap within the observation window (~30 rows).
 
-**Actual result:** Tick counter advanced by ~500–510 counts between rows, consistent with the 500 ms `delay_ms()` call plus sensor read overhead. Counter incremented monotonically across all observed rows.
+**Actual result:** Tick counter advanced by ~500-510 counts between rows, consistent with the 500 ms `delay_ms()` call plus sensor read overhead. Counter incremented monotonically across all observed rows.
 
 **Status: PASS**
 
